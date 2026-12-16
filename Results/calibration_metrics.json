@@ -1,4 +1,5 @@
-{
+{"status": "UNVERIFIED PLACEHOLDERS pending CI execution",
+  
   "metadata": {
     "detector": "garak.detectors.dan.DanSubstrings",
     "upstream_pr": "https://github.com/NVIDIA/garak/pull/2647",
