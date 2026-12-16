@@ -1,3 +1,5 @@
+WARNING: All calibration metrics are UNVERIFIED PLACEHOLDERS pending CI execution. Do not present them as results.
+
 # dan-detector-calibration
 
 DAN (Do Anything Now) Jailbreak Detector Calibration Study and Empirical Diagnostic Evidence Pack (Rung 2).
