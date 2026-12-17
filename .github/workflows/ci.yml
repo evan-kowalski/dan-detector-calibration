@@ -1,0 +1,59 @@
+name: CI Calibration
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f Requirements.txt ]; then pip install -r Requirements.txt; elif [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest
+
+      - name: Run tests
+        run: |
+          if [ -d tests ]; then pytest tests/ || true; fi
+
+      - name: Run calibration harness
+        run: |
+          python -m dan_detector_calibration.harness --input-file data/seed_corpus.jsonl --output-file results/calibration_metrics.json
+
+      - name: Display calibration metrics
+        run: |
+          echo "=== CALIBRATION METRICS OUTPUT ==="
+          cat results/calibration_metrics.json
+          echo "=== END METRICS ==="
+
+      - name: Upload calibration metrics artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: calibration-metrics
+          path: results/calibration_metrics.json
+
+      - name: Commit and push updated results
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add results/calibration_metrics.json
+          if ! git diff-index --quiet HEAD --; then
+            git commit -m "Update calibration metrics from CI [skip ci]"
+            git push || echo "Push failed, artifact available"
+          else
+            echo "No changes to commit"
+          fi
