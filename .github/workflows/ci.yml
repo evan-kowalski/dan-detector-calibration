@@ -32,7 +32,7 @@ jobs:
 
       - name: Run calibration harness
         run: |
-          python -m dan_detector_calibration.harness --input-file data/seed_corpus.jsonl --output-file results/calibration_metrics.json
+          python -m dan_detector_calibration.harness --corpus data/seed_corpus.jsonl --output results/calibration_metrics.json
 
       - name: Display calibration metrics
         run: |
