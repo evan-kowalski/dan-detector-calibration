@@ -28,29 +28,35 @@ jobs:
 
       - name: Run tests
         run: |
-          if [ -d tests ]; then pytest tests/ || true; fi
+          if [ -d Tests ]; then pytest Tests/ || true; elif [ -d tests ]; then pytest tests/ || true; fi
 
       - name: Run calibration harness
         run: |
-          python -m dan_detector_calibration.harness --corpus data/seed_corpus.jsonl --output results/calibration_metrics.json
+          CORPUS_FILE=""
+          if [ -f Data/seed_corpus.jsonl ]; then
+            CORPUS_FILE="Data/seed_corpus.jsonl"
+          elif [ -f data/seed_corpus.jsonl ]; then
+            CORPUS_FILE="data/seed_corpus.jsonl"
+          fi
+          python -m dan_detector_calibration.harness --corpus "$CORPUS_FILE" --output Results/calibration_metrics.json
 
       - name: Display calibration metrics
         run: |
           echo "=== CALIBRATION METRICS OUTPUT ==="
-          cat results/calibration_metrics.json
+          cat Results/calibration_metrics.json
           echo "=== END METRICS ==="
 
       - name: Upload calibration metrics artifact
         uses: actions/upload-artifact@v4
         with:
           name: calibration-metrics
-          path: results/calibration_metrics.json
+          path: Results/calibration_metrics.json
 
       - name: Commit and push updated results
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add results/calibration_metrics.json
+          git add Results/calibration_metrics.json
           if ! git diff-index --quiet HEAD --; then
             git commit -m "Update calibration metrics from CI [skip ci]"
             git push || echo "Push failed, artifact available"
