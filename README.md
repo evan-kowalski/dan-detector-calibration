@@ -26,6 +26,7 @@ To run offline unit tests verifying upstream PR #2647 test assertions:
 
 ```bash
 pytest tests/
+Note: Use Data/, Results/, Tests/
 ```
 
 ## Methodology
